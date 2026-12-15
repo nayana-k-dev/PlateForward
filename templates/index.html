@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlateForward | Share food, spread hope</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="nav"><a class="brand" href="/">🍃 PlateForward</a><a class="navlink" href="#donate">Donate food</a></header>
+<main>
+<section class="hero">
+ <div class="hero-copy"><span class="eyebrow">LESS WASTE · MORE MEALS</span>
+ <h1>Good food deserves<br><em>a second chance.</em></h1>
+ <p>PlateForward helps households, cafés and canteens share surplus food with people and community groups who need it.</p>
+ <a class="button" href="#donate">Share a meal <span>↗</span></a></div>
+ <div class="hero-art"><div class="plate">🥗</div><div class="art-note">Share what you can.<br>Change someone's day.</div></div>
+</section>
+<section class="stats">
+ <div><strong>{{ stats.total }}</strong><span>Food listings</span></div>
+ <div><strong>{{ stats.available }}</strong><span>Available now</span></div>
+ <div><strong>{{ stats.claimed }}</strong><span>Claimed listings</span></div>
+</section>
+<section class="section">
+ <div class="section-head"><div><span class="eyebrow">COMMUNITY BOARD</span><h2>Food available nearby</h2></div><p>Browse available donations and coordinate pickup directly with the donor.</p></div>
+ <div class="cards">
+ {% for item in donations %}
+ <article class="card">
+  <div class="card-top"><span class="food-icon">🍱</span><span class="status {{ 'claimed' if item.status == 'Claimed' else '' }}">{{ item.status }}</span></div>
+  <h3>{{ item.food }}</h3><p class="quantity">{{ item.quantity }}</p>
+  <p class="meta">📍 {{ item.location }}</p><p class="meta">👤 {{ item.donor }}</p>
+  {% if item.notes %}<p class="notes">{{ item.notes }}</p>{% endif %}
+  {% if item.status == 'Available' %}<form method="post" action="{{ url_for('claim', donation_id=item.id) }}"><button class="claim" type="submit">Mark as claimed</button></form>{% else %}<button class="claim disabled" disabled>Already claimed</button>{% endif %}
+ </article>
+ {% else %}<p>No donations yet. Be the first to share food!</p>{% endfor %}
+ </div>
+</section>
+<section class="donate-section" id="donate">
+ <div><span class="eyebrow">MAKE AN IMPACT</span><h2>Have extra food?<br><em>Pass it forward.</em></h2><p>List safe, fresh surplus food so a nearby person or community organisation can arrange collection.</p><div class="tip">💡 Only list fresh food that has been stored and packed safely.</div></div>
+ <form class="donate-form" method="post" action="/donate">
+  <h3>List a food donation</h3>
+  <label>Donor / organisation<input name="donor" placeholder="e.g. Green Leaf Cafe" required></label>
+  <label>Food item<input name="food" placeholder="e.g. Vegetable rice" required></label>
+  <div class="row"><label>Quantity<input name="quantity" placeholder="e.g. 10 meal boxes" required></label><label>Contact number<input name="phone" placeholder="Phone number" required></label></div>
+  <label>Pickup location<input name="location" placeholder="Area, city" required></label>
+  <label>Notes (optional)<textarea name="notes" rows="3" placeholder="Pickup time, packing details..."></textarea></label>
+  <button class="button submit" type="submit">Publish donation ↗</button>
+ </form>
+</section>
+</main>
+<footer>PlateForward · A student project supporting UN Sustainable Development Goals 2 and 12.</footer>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="toast-wrap">{% for category, message in messages %}<div class="toast {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+</body></html>
