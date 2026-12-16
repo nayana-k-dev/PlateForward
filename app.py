@@ -60,6 +60,8 @@ def claim(donation_id):
     flash("Donation successfully marked as claimed." if cur.rowcount else "This donation is no longer available.", "success" if cur.rowcount else "error")
     return redirect(url_for("index"))
 
+# Initialize database when the application starts
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
